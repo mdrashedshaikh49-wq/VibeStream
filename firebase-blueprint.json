@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile information and settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string", "description": "Display name" },
+        "email": { "type": "string", "format": "email" },
+        "avatar": { "type": "string", "format": "uri" },
+        "subscribers": { "type": "integer", "description": "Number of subscribers" },
+        "role": { "type": "string", "enum": ["user", "admin", "creator"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Video": {
+      "title": "Video Metadata",
+      "description": "Metadata for uploaded videos",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "thumbnail": { "type": "string", "format": "uri" },
+        "videoUrl": { "type": "string", "format": "uri" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "views": { "type": "integer" },
+        "likes": { "type": "integer" },
+        "duration": { "type": "string" },
+        "category": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public", "unlisted", "private"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "aiStatus": {
+          "type": "object",
+          "properties": {
+            "dubbing": { "type": "string", "enum": ["ready", "processing", "none"] },
+            "subtitles": { "type": "string", "enum": ["ready", "processing", "none"] }
+          }
+        }
+      },
+      "required": ["title", "authorUid", "videoUrl", "visibility", "createdAt"]
+    },
+    "Comment": {
+      "title": "Video Comment",
+      "description": "User comments on videos",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "videoId": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "likes": { "type": "integer" }
+      },
+      "required": ["videoId", "authorUid", "text", "createdAt"]
+    },
+    "Ad": {
+      "title": "Advertisement",
+      "description": "Individual ad creative",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["pre-roll", "mid-roll", "banner", "reward"] },
+        "mediaUrl": { "type": "string", "format": "uri" },
+        "linkUrl": { "type": "string", "format": "uri" },
+        "duration": { "type": "integer", "description": "Duration in seconds" },
+        "campaignId": { "type": "string" }
+      },
+      "required": ["type", "mediaUrl", "campaignId"]
+    },
+    "AdCampaign": {
+      "title": "Ad Campaign",
+      "description": "Campaign settings and budget",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "advertiserUid": { "type": "string" },
+        "name": { "type": "string" },
+        "model": { "type": "string", "enum": ["CPM", "CPC", "CPA"] },
+        "rate": { "type": "number", "description": "Cost per unit" },
+        "budget": { "type": "number" },
+        "spent": { "type": "number" },
+        "targetCategories": { "type": "array", "items": { "type": "string" } },
+        "targetAudience": {
+          "type": "object",
+          "properties": {
+            "countries": { "type": "array", "items": { "type": "string" } },
+            "ageRange": {
+              "type": "object",
+              "properties": {
+                "min": { "type": "integer" },
+                "max": { "type": "integer" }
+              }
+            },
+            "interests": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "status": { "type": "string", "enum": ["active", "paused", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["advertiserUid", "name", "model", "rate", "budget"]
+    },
+    "AdImpression": {
+      "title": "Ad Impression",
+      "description": "Record of an ad being shown",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "adId": { "type": "string" },
+        "campaignId": { "type": "string" },
+        "advertiserUid": { "type": "string" },
+        "viewerUid": { "type": "string" },
+        "videoId": { "type": "string" },
+        "creatorUid": { "type": "string" },
+        "type": { "type": "string", "enum": ["impression", "click", "conversion"] },
+        "totalRevenue": { "type": "number" },
+        "creatorRevenue": { "type": "number" },
+        "platformRevenue": { "type": "number" },
+        "watchTimePercent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adId", "campaignId", "advertiserUid", "type", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "User" },
+      "description": "Individual user profile documents"
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "Video" },
+      "description": "Global collection of all videos"
+    },
+    "/videos/{videoId}/comments/{commentId}": {
+      "schema": { "$ref": "Comment" },
+      "description": "Comments for a specific video"
+    },
+    "/adCampaigns/{campaignId}": {
+      "schema": { "$ref": "AdCampaign" },
+      "description": "Ad campaigns"
+    },
+    "/ads/{adId}": {
+      "schema": { "$ref": "Ad" },
+      "description": "Ad creatives"
+    },
+    "/adImpressions/{impressionId}": {
+      "schema": { "$ref": "AdImpression" },
+      "description": "Ad impression logs"
+    }
+  }
+}
